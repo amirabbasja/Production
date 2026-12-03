@@ -12,7 +12,7 @@ _REQUEST_TIMEOUT = 5.0
 
 
 class TelegramUpdates:
-    def __init__(self, configuration, *, heartbeat_started=None):
+    def __init__(self, configuration, *, heartbeat_started=None, status_provider=None):
         settings = configuration.get("telegram", {})
         self._enabled = settings.get("enabled", False)
         self._name = configuration.get("trainer_name", "trainer")
@@ -27,6 +27,7 @@ class TelegramUpdates:
         self._thread = None
         self._close_deadline = None
         self._heartbeat_started = heartbeat_started
+        self._status_provider = status_provider
 
     def start(self):
         with self._lock:
@@ -37,11 +38,11 @@ class TelegramUpdates:
                 self._thread.start()
         return self
 
-    def event(self, message, *, direct=False):
+    def event(self, message, *, direct=False, category="ERROR"):
         with self._lock:
             if not self._enabled or self._stopped.is_set():
                 return
-            self._events.append((f"{self._name}\n{message}"[:4000], direct, 0.0))
+            self._events.append((f"{category} | account: {self._name} | Msg: {message}"[:4000], direct, 0.0))
             self._wake.set()
 
     def _request(self, opener, token, text):
@@ -106,9 +107,10 @@ class TelegramUpdates:
                 try:
                     if opener is None:
                         opener = http_opener(self._proxy)
+                    status = self._status_provider() if self._status_provider else ""
                     self._request(
                         opener, self._token,
-                        f"Heartbeat | account: {self._name}\n | Uptime: {minutes} minutes",
+                        f"Heartbeat | account: {self._name} | Uptime: {minutes} minutes | {status}",
                     )
                 except Exception:
                     LOG.warning("Telegram heartbeat failed")

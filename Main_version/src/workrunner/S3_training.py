@@ -275,7 +275,8 @@ def _run_S3_training(configuration, *, login_only, login_config, stopped, effort
         vpn_guard = None
         if not login_only:
             updates = resources.enter_context(
-                TelegramUpdates(configuration, heartbeat_started=app_started)
+                TelegramUpdates(configuration, heartbeat_started=app_started,
+                                status_provider=progress_snapshot)
             )
             vpn_guard = resources.enter_context(VPNJobGuard(effort, configuration, updates))
 

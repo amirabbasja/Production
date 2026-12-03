@@ -73,7 +73,7 @@ class VPNJobGuard:
                 session.close()
             except Exception:
                 pass
-        self.updates.event(f"Job {number} {kind}: VPN connection lost; hashing paused; retrying connection", direct=True)
+        self.updates.event(f"Job {number} {kind}: VPN connection lost; hashing paused; retrying connection", direct=True, category="VPN ERROR")
         return True
 
     def blocked(self):
