@@ -136,7 +136,7 @@ atexit.register(stop_training)
 
 
 def run(root=None, *, login_only=False):
-
+    app_started = time.monotonic()
     root = Path(root or Path(__file__).parent).resolve()
     sys.path.insert(0, str(root / 'src'))
     report_training_error = None
@@ -178,7 +178,10 @@ def run(root=None, *, login_only=False):
                 raise ValueError('An enabled VPN link is required')
             validate_S3_endpoint(config['S3'])
             with ManagedVPN(config['vpn']) as proxy, routed(proxy):
-                return run_S3_training(config, login_only=login_only, login_config=config_path)
+                return run_S3_training(
+                    config, login_only=login_only, login_config=config_path,
+                    app_started=app_started,
+                )
         except KeyboardInterrupt:
             if notebook:
                 runtime.close()

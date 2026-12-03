@@ -2,19 +2,6 @@
 
 ## Code versioning
 
-Main_version/VERSION is the authoritative code version, stored as an integer.
-
-For every completed task that changes executable code or runtime dependencies
-inside Main_version:
-
-- Increment VERSION by exactly 1, once for the whole task.
-- Include the version change alongside the code changes.
-- Report the old and new versions in the final response.
-
-Documentation-only changes, generated files, and uploads do not increment it.
-
-## Code versioning
-
 `Main_version/VERSION` is the authoritative code version: one positive integer.
 For each completed task that changes executable code or runtime dependencies in
 `Main_version`, increment it by exactly 1, once for the whole task. Include that

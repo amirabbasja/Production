@@ -115,7 +115,8 @@ def _signal_stop(stopped, time_limit=0):
         for sig, handler in previous.items():
             signal.signal(sig, handler)
 
-def run_S3_training(configuration: dict, *, login_only: bool=False, login_config=None) -> int:
+def run_S3_training(configuration: dict, *, login_only: bool=False,
+                    login_config=None, app_started=None) -> int:
     settings = configuration['training']
     stopped = threading.Event()
     started = time.monotonic()
@@ -127,7 +128,8 @@ def run_S3_training(configuration: dict, *, login_only: bool=False, login_config
             if not effort.wait(stopped, deadline=deadline):
                 return 0
         return _run_S3_training(configuration, login_only=login_only, login_config=login_config,
-                                stopped=stopped, effort=effort, started=started)
+                                stopped=stopped, effort=effort, started=started,
+                                app_started=started if app_started is None else app_started)
 
 def _release_work(devices):
     gc.collect()
@@ -162,7 +164,8 @@ def _compute_device_batch(device, pacer, utilization, stopped, deadline, prepare
         pacer.finish(cancelled=not completed)
 
 
-def _run_S3_training(configuration, *, login_only, login_config, stopped, effort, started):
+def _run_S3_training(configuration, *, login_only, login_config, stopped, effort, started,
+                     app_started):
     from .config import ConfigError, resolve_S3_settings
     from .S3_client import S3AuthenticationError, S3CompatibilityError, S3Session, ReplacedS3Job
     from .S3_transport import S3ConnectionError
@@ -271,7 +274,9 @@ def _run_S3_training(configuration, *, login_only, login_config, stopped, effort
         updates = None
         vpn_guard = None
         if not login_only:
-            updates = resources.enter_context(TelegramUpdates(configuration))
+            updates = resources.enter_context(
+                TelegramUpdates(configuration, heartbeat_started=app_started)
+            )
             vpn_guard = resources.enter_context(VPNJobGuard(effort, configuration, updates))
 
         def update_progress(force=False):

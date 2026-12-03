@@ -12,7 +12,7 @@ _REQUEST_TIMEOUT = 5.0
 
 
 class TelegramUpdates:
-    def __init__(self, configuration):
+    def __init__(self, configuration, *, heartbeat_started=None):
         settings = configuration.get("telegram", {})
         self._enabled = settings.get("enabled", False)
         self._name = configuration.get("trainer_name", "trainer")
@@ -26,6 +26,7 @@ class TelegramUpdates:
         self._events = collections.deque()
         self._thread = None
         self._close_deadline = None
+        self._heartbeat_started = heartbeat_started
 
     def start(self):
         with self._lock:
@@ -61,6 +62,10 @@ class TelegramUpdates:
 
     def _run(self):
         opener = None
+        heartbeat_interval = max(1.0, float(self._interval))
+        next_heartbeat = (
+            time.monotonic() if self._heartbeat_started is not None else None
+        )
         while True:
             now = time.monotonic()
             closing = self._stopped.is_set()
@@ -94,9 +99,29 @@ class TelegramUpdates:
                     self._events.extendleft(reversed(failed))
             if closing:
                 return
+            if next_heartbeat is not None and time.monotonic() >= next_heartbeat:
+                minutes = int(
+                    (time.monotonic() - self._heartbeat_started) // 60
+                )
+                try:
+                    if opener is None:
+                        opener = http_opener(self._proxy)
+                    self._request(
+                        opener, self._token,
+                        f"Heartbeat | account: {self._name}\n | Uptime: {minutes} minutes",
+                    )
+                except Exception:
+                    LOG.warning("Telegram heartbeat failed")
+                next_heartbeat = time.monotonic() + heartbeat_interval
             with self._lock:
                 retry_at = min((item[2] for item in self._events), default=None)
             delay = max(0, retry_at - time.monotonic()) if retry_at is not None else None
+            if next_heartbeat is not None:
+                heartbeat_delay = max(0.0, next_heartbeat - time.monotonic())
+                delay = (
+                    heartbeat_delay if delay is None
+                    else min(delay, heartbeat_delay)
+                )
             if self._stopped.is_set():
                 continue
             self._wake.wait(None if delay is None else min(threading.TIMEOUT_MAX, delay))
