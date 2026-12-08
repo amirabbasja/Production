@@ -1,0 +1,6 @@
+# Use conventional 88-column wrapping and double quotes.
+id = 4
+name = "classic_double"
+line_length = 88
+skip_magic_trailing_comma = false
+quote_style = "double"

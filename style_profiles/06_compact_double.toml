@@ -1,0 +1,6 @@
+# Keep short calls together with double-quoted strings.
+id = 6
+name = "compact_double"
+line_length = 100
+skip_magic_trailing_comma = true
+quote_style = "double"

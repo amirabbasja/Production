@@ -1,0 +1,6 @@
+ruff==0.14.10
+pyzipper==0.4.0
+pycryptodomex==3.24.2
+python-dotenv==1.2.4
+cryptography==50.0.2
+nbformat==5.11.1

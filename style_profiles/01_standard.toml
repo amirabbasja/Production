@@ -1,0 +1,5 @@
+# Keep the project's prevailing single quotes and trailing-comma expansion.
+id = 1
+name = "standard"
+line_length = 100
+skip_magic_trailing_comma = false

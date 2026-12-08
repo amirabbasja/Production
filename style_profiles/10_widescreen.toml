@@ -1,0 +1,6 @@
+# Use wide displays for long expressions and retain original quote choices.
+id = 10
+name = "widescreen"
+line_length = 140
+skip_magic_trailing_comma = true
+quote_style = "preserve"

@@ -1,8 +1,10 @@
 # When making an alter_version
 
-Save all files in a directory called ALter_versions in a .zip file with an encoded password that you get from zip_password environment variable in the .env file.
-
-The zip file's name should be in following format <project_name>_<code_version>_<profile_id>.zip
+Save unpacked variant folders under `Altered_versions` using
+`<profile_id>_<code_version>_<project_name>` as the folder name.
+Save encrypted ZIPs under `Alter_versions` using
+`<profile_id>_<code_version>_<project_name>.zip` as the filename.
+Read the ZIP password from `zip_password` in the Production `.env` file.
 
 ## Code versioning
 

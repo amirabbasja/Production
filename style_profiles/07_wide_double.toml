@@ -1,0 +1,6 @@
+# Allow longer expressions while honoring explicit multiline layouts.
+id = 7
+name = "wide_double"
+line_length = 120
+skip_magic_trailing_comma = false
+quote_style = "double"

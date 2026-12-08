@@ -1,0 +1,6 @@
+# Prefer double quotes and fit short calls into a traditional 79-column pane.
+id = 11
+name = "narrow_double"
+line_length = 79
+skip_magic_trailing_comma = true
+quote_style = "double"

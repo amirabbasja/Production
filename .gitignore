@@ -1,2 +1,7 @@
 .env
 Alter_versions
+/Altered_versions/
+/.venv/
+/.variant-*/
+__pycache__/
+.ruff_cache/

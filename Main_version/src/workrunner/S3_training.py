@@ -1,3 +1,4 @@
+from collections import deque
 from concurrent.futures import ThreadPoolExecutor, wait
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, field
@@ -43,6 +44,19 @@ class S3TrainingStats:
     confirmed: int = 0
     declined: int = 0
     outdated: int = 0
+    recent: deque = field(default_factory=deque)
+    lock: threading.Lock = field(default_factory=threading.Lock)
+
+    def trim(self, now):
+        while self.recent and self.recent[0] <= now - 30:
+            self.recent.popleft()
+
+    def record_batch(self):
+        with self.lock:
+            now = time.monotonic()
+            self.batches += 1
+            self.recent.append(now)
+            self.trim(now)
 
 @dataclass
 class TrainingDevice:
@@ -54,7 +68,11 @@ class TrainingDevice:
     stats: S3TrainingStats = field(default_factory=S3TrainingStats)
 
 def S3_training_rate(stats: S3TrainingStats, cfg: TrainingConfig, elapsed: float) -> float:
-    return stats.batches * cfg.m * cfg.n * cfg.k / max(elapsed, 0.001)
+    with stats.lock:
+        stats.trim(time.monotonic())
+        batches = len(stats.recent)
+
+    return batches * cfg.m * cfg.n * cfg.k / max(min(elapsed, 30.0), 0.001)
 
 def format_training_rate(rate: float) -> str:
     units = wire.RATE_UNITS
@@ -409,9 +427,9 @@ def _run_S3_training(configuration, *, login_only, login_config, stopped, effort
                                 if outcome is None:
                                     continue
                                 completed = True
-                                stats.batches += 1
+                                stats.record_batch()
                                 stats.attempts += cfg.m // cfg.tile_h * (cfg.n // cfg.tile_w)
-                                worker.stats.batches += 1
+                                worker.stats.record_batch()
                             if completed and selected_protocol == 'WR' and not cancelled():
                                 now = time.monotonic()
                                 if now >= next_report:

@@ -1,0 +1,6 @@
+# Fit an 80-column terminal and retain the original choice of string delimiters.
+id = 13
+name = "terminal"
+line_length = 80
+skip_magic_trailing_comma = true
+quote_style = "preserve"

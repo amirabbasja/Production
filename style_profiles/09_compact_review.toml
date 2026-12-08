@@ -1,0 +1,6 @@
+# Fit small calls on one line in a narrow review pane.
+id = 9
+name = "compact_review"
+line_length = 88
+skip_magic_trailing_comma = true
+quote_style = "single"

@@ -1,0 +1,5 @@
+# Wrap earlier and respect trailing commas that request multiline layout.
+id = 3
+name = "descriptive"
+line_length = 79
+skip_magic_trailing_comma = false

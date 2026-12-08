@@ -1,0 +1,5 @@
+# Allow longer expressions to fit, even with an existing trailing comma.
+id = 2
+name = "compact"
+line_length = 120
+skip_magic_trailing_comma = true

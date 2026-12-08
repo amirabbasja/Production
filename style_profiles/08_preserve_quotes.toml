@@ -1,0 +1,6 @@
+# Keep the source quote choices and respect trailing commas.
+id = 8
+name = "preserve_quotes"
+line_length = 96
+skip_magic_trailing_comma = false
+quote_style = "preserve"

@@ -1,0 +1,6 @@
+# Give expressions extra space while keeping deliberate multiline calls expanded.
+id = 12
+name = "wide_review"
+line_length = 110
+skip_magic_trailing_comma = false
+quote_style = "single"

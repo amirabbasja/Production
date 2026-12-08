@@ -1,0 +1,6 @@
+# Wrap early for side-by-side review on smaller screens.
+id = 5
+name = "narrow"
+line_length = 72
+skip_magic_trailing_comma = false
+quote_style = "single"
